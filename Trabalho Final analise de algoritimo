@@ -1,25 +1,14 @@
-/* ============================================================
- * Trabalho Final - Análise de Algoritmos
- * Comparando algoritmos de pesquisa (sequencial e binária)
- *
- * Compilar: gcc -O2 trabalho.c -o trabalho
- * Executar: ./trabalho
- *
- * OBS: Troque a macro SEMENTE pelos 3 últimos dígitos da sua matrícula.
- * ============================================================ */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
-#define SEMENTE      123     /* <-- DDD: três últimos dígitos da matrícula */
+#define SEMENTE      055     /* Três últimos dígitos da matrícula */
 #define ERRO         (-1)
-#define NUM_EXEC     4       /* número de execuções por experimento       */
-#define NUM_CHAVES   5       /* nº de elementos pesquisados por vetor     */
+#define NUM_EXEC     4       
+#define NUM_CHAVES   5       
 
-/* ---------------- Funcionalidades auxiliares ---------------- */
 
-/* Aloca um vetor de N inteiros e preenche com rand(). */
+
 int *gerarVetor(int N) {
     int *V = (int *) malloc(N * sizeof(int));
     if (V == NULL) {
@@ -38,7 +27,7 @@ int estaOrdenado(int *V, int N) {
     return 1;
 }
 
-/* ---------------- Algoritmo de Ordenacao (QuickSort) ---------------- */
+/* (QuickSort) */
 
 static void troca(int *a, int *b) { int t = *a; *a = *b; *b = t; }
 
@@ -59,7 +48,7 @@ void quickSort(int *V, int ini, int fim) {
     }
 }
 
-/* ---------------- Algoritmos de Pesquisa ---------------- */
+/* Algoritmos de Pesquisa */
 
 int PesquisaSequencial(int *V, int N, int Chave) {
     for (int i = 0; i < N; i++)
@@ -78,9 +67,9 @@ int PesquisaBinaria(int *V, int N, int Chave) {
     return ERRO;
 }
 
-/* ---------------- Experimentos ---------------- */
 
-/* Experimento 1: geracao de vetores aleatorios */
+
+/* 1: geracao de vetores aleatorios */
 double experimentoGeracao(int N) {
     clock_t ini = clock();
     int *V = gerarVetor(N);
@@ -90,7 +79,7 @@ double experimentoGeracao(int N) {
     return tempo;
 }
 
-/* Experimento 2: ordenacao via QuickSort */
+/* 2: ordenacao via QuickSort */
 double experimentoOrdenacao(int N, int *ordenadoOk) {
     int *V = gerarVetor(N);
     clock_t ini = clock();
@@ -102,7 +91,7 @@ double experimentoOrdenacao(int N, int *ordenadoOk) {
     return tempo;
 }
 
-/* Executa NUM_EXEC vezes um experimento e imprime tabela formatada. */
+
 void rodarExperimentoTempo(const char *titulo,
                            double (*fn)(int),
                            int tamanhos[], int qtdTamanhos) {
@@ -122,14 +111,14 @@ void rodarExperimentoTempo(const char *titulo,
     }
 }
 
-/* Mede pesquisa (sequencial ou binaria) para 5 chaves em um vetor. */
+/* (sequencial ou binaria) para 5 chaves em um vetor. */
 void experimentoPesquisa(const char *nomeAlgoritmo,
                          int (*pesquisa)(int *, int, int),
                          int N, int precisaOrdenar) {
     int *V = gerarVetor(N);
     if (precisaOrdenar) quickSort(V, 0, N - 1);
 
-    /* Seleciona 5 chaves garantidamente presentes:
+   
        inicio, 1/4, meio, 3/4 e fim do vetor. */
     int posicoes[NUM_CHAVES] = { 0, N / 4, N / 2, (3 * N) / 4, N - 1 };
     int chaves[NUM_CHAVES];
@@ -158,7 +147,7 @@ void experimentoPesquisa(const char *nomeAlgoritmo,
     free(V);
 }
 
-/* ---------------- Programa principal ---------------- */
+
 
 int main(void) {
     int tamanhos[] = { 100000, 200000, 300000 };
@@ -167,11 +156,11 @@ int main(void) {
     printf("Trabalho Final - Analise de Algoritmos\n");
     printf("Semente (srand): %d\n", SEMENTE);
 
-    /* 1) Geracao de vetores aleatorios */
+    /*  Geracao de vetores aleatorios */
     rodarExperimentoTempo("1) Geracao de vetores aleatorios",
                           experimentoGeracao, tamanhos, qtd);
 
-    /* 2) Ordenacao (QuickSort) */
+    /* Ordenacao (QuickSort) */
     printf("\n=== 2) Ordenacao com QuickSort ===\n");
     printf("%-12s %-12s %-12s %-12s %-12s %-12s %-10s\n",
            "N", "1a (s)", "2a (s)", "3a (s)", "4a (s)", "Medio (s)", "Ordenado?");
@@ -189,13 +178,13 @@ int main(void) {
         printf("%-12.3f %-10s\n", soma / NUM_EXEC, ok ? "SIM" : "NAO");
     }
 
-    /* 3) Pesquisa Sequencial (vetor nao precisa estar ordenado) */
+    /* Pesquisa Sequencial (vetor nao precisa estar ordenado) */
     printf("\n=== 3) Pesquisa Sequencial ===\n");
     for (int t = 0; t < qtd; t++)
         experimentoPesquisa("Pesquisa Sequencial",
                             PesquisaSequencial, tamanhos[t], 0);
 
-    /* 4) Pesquisa Binaria (vetor ordenado) */
+    /*  Pesquisa Binaria (vetor ordenado) */
     printf("\n=== 4) Pesquisa Binaria ===\n");
     for (int t = 0; t < qtd; t++)
         experimentoPesquisa("Pesquisa Binaria",
